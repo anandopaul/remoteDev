@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13
+    container_name: odoo_prod_db
+    environment:
+      POSTGRES_DB: odoo
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - odoo-net
+
+  odoo:
+    image: odoo:19
+    container_name: odoo_prod_odoo
+    ports:
+      - "8069:8069"
+      # Uncomment for remote debugging
+      # - "5678:5678"
+    volumes:
+      - ./addons:/mnt/extra-addons
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_USER=odoo
+      - DB_PASSWORD=odoo
+      - DB_PORT=5432
+    networks:
+      - odoo-net
+    # Uncomment for debugging
+    # command: >
+    #   bash -c "pip install debugpy && python -m debugpy --listen 0.0.0.0:5678 --wait-for-client -m odoo"
+
+volumes:
+  db-data:
+
+networks:
+  odoo-net:
+    driver: bridge
